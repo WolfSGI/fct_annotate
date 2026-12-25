@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3 (unreleased)
+## 0.3 (2024-12-24)
 
 ### Breaking changes
 
