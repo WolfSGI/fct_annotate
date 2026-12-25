@@ -1,17 +1,31 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools >= 77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "fct_annotate"
-version = "0.2"
+version = "0.3"
+description = "Annotate functions and methods, and find them back"
+readme = "README.md"
+license = "MIT"
 authors = [
     {name = "Souheil Chelfouh", email = "trollfot@gmail.com"},
 ]
 requires-python = ">=3.11"
-classifiers = ["License :: OSI Approved :: MIT License"]
-dependencies = [
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+
+[project.urls]
+Repository = "https://github.com/WolfSGI/fct_annotate"
+Changelog = "https://github.com/WolfSGI/fct_annotate/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = [
