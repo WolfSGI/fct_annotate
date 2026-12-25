@@ -1,7 +1,9 @@
+import re
 import pytest
 from functools import cached_property, lru_cache, update_wrapper
+from pathlib import Path
 from types import ModuleType
-from fct_annotate import annotation
+from fct_annotate import Annotation, annotation
 
 
 @annotation("example")
@@ -449,3 +451,114 @@ def test_instance_attributes():
     obj.attribute = whatever
     assert [func for _, func in example.find(obj)] == [whatever]
     assert [ann['name'] for ann, _ in example.find(Slots())] == ['slots']
+
+
+def test_keyword_only():
+    with pytest.raises(TypeError):
+        example('name', 'title')
+
+
+def test_type_hints_are_kept():
+
+    @Annotation()
+    def whatever(value: int):
+        ...
+
+    assert whatever.__annotations__ == {'value': int}
+
+
+def test_dump_not_a_dict():
+
+    @annotation("text")
+    class text:
+
+        def dump(self, component):
+            return component.__name__
+
+    class Simple:
+
+        @text()
+        def whatever(self):
+            ...
+
+    assert list(text.scan(Simple)) == [('whatever', 'whatever')]
+
+
+def test_dump_receives_the_wrapper():
+    received = []
+
+    @annotation("spy")
+    class spy:
+
+        def dump(self, component):
+            received.append(component)
+
+    class Simple:
+
+        @spy()
+        @classmethod
+        def whatever(cls):
+            ...
+
+    assert received == [vars(Simple)['whatever']]
+
+
+def test_overridden_predicate():
+
+    @annotation("picky")
+    class picky:
+
+        @classmethod
+        def predicate(cls, component):
+            return component.__name__ != 'refused'
+
+    class Simple:
+
+        @picky()
+        def accepted(self):
+            ...
+
+        @picky()
+        def refused(self):
+            ...
+
+    assert [name for name, _ in picky.scan(Simple)] == ['accepted']
+
+
+def test_override_without_decorator():
+
+    class Base:
+
+        @example(name='name', title='title')
+        def whatever(self):
+            ...
+
+    class Simple(Base):
+
+        def whatever(self):
+            ...
+
+    assert list(example.find(Simple())) == []
+
+
+def test_annotating_an_inherited_function():
+
+    class Base:
+
+        @example(name='base', title='title')
+        def whatever(self):
+            ...
+
+    class Simple(Base):
+        whatever = example(name='simple', title='title')(Base.whatever)
+
+    for cls in (Base, Simple):
+        assert [ann['name'] for ann, _ in example.find(cls)] == [
+            'simple', 'base']
+
+
+def test_readme():
+    readme = Path(__file__).parent.parent / 'README.md'
+    blocks = re.findall(r"```python\n(.*?)```", readme.read_text(), re.S)
+    assert blocks
+    exec("\n".join(blocks), {'__name__': 'readme'})
